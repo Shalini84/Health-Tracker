@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>30-Day Health & Vitals Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>30-Day Vitals & Fitness Log</h1>
+      <p id="day-counter">Day 1 of 30</p>
+    </header>
+
+    <!-- Baseline & Follow-up Lab Results -->
+    <section class="card">
+      <h2>Cholesterol Labs (mg/dL or mmol/L)</h2>
+      <div class="grid-3">
+        <input type="number" step="0.1" id="total-chol" placeholder="Total Chol" />
+        <input type="number" step="0.1" id="ldl-chol" placeholder="LDL (Bad)" />
+        <input type="number" step="0.1" id="hdl-chol" placeholder="HDL (Good)" />
+      </div>
+      <button onclick="saveLabs()">Save Lab Snapshot</button>
+      <div id="lab-history"></div>
+    </section>
+
+    <!-- Daily Log Form -->
+    <section class="card">
+      <h2>Daily Entry</h2>
+      <form id="log-form">
+        <label>Date: <input type="date" id="log-date" required /></label>
+        
+        <div class="grid-2">
+          <label>Weight (kg): <input type="number" step="0.1" id="weight" required /></label>
+          <label>Steps: <input type="number" id="steps" placeholder="e.g. 8500" /></label>
+        </div>
+
+        <div class="grid-2">
+          <label>Systolic BP (Top): <input type="number" id="sys-bp" placeholder="e.g. 125" /></label>
+          <label>Diastolic BP (Bottom): <input type="number" id="dia-bp" placeholder="e.g. 82" /></label>
+        </div>
+
+        <div class="grid-3">
+          <label>Calories: <input type="number" id="calories" placeholder="kcal" /></label>
+          <label>Sodium (mg): <input type="number" id="sodium" placeholder="< 2000" /></label>
+          <label>Fiber (g): <input type="number" id="fiber" placeholder="> 25" /></label>
+        </div>
+
+        <label>Workout / Diet Notes:
+          <input type="text" id="notes" placeholder="30m walk, oats, salmon..." />
+        </label>
+
+        <button type="submit">Save Daily Log</button>
+      </form>
+    </section>
+
+    <!-- Summary & History -->
+    <section class="card">
+      <h2>30-Day Progress</h2>
+      <div id="stats-summary" class="stats-box"></div>
+      <div class="actions">
+        <button class="secondary" onclick="exportData()">Export Backup (JSON)</button>
+        <input type="file" id="import-file" accept=".json" onchange="importData(event)" hidden />
+        <button class="secondary" onclick="document.getElementById('import-file').click()">Import Backup</button>
+      </div>
+      <table id="history-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Wt</th>
+            <th>BP</th>
+            <th>Steps</th>
+            <th>Na / Fiber</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
