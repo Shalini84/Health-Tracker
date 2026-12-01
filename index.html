@@ -3,80 +3,94 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>30-Day Health & Vitals Tracker</title>
+  <title>30-Day AI Food & Vitals Tracker</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>30-Day Vitals & Fitness Log</h1>
-      <p id="day-counter">Day 1 of 30</p>
+      <h1>30-Day AI Vitals & Diet Tracker</h1>
+      <p id="day-counter">Logged Days: 0 / 30</p>
     </header>
 
-    <!-- Baseline & Follow-up Lab Results -->
-    <section class="card">
-      <h2>Cholesterol Labs (mg/dL or mmol/L)</h2>
-      <div class="grid-3">
-        <input type="number" step="0.1" id="total-chol" placeholder="Total Chol" />
-        <input type="number" step="0.1" id="ldl-chol" placeholder="LDL (Bad)" />
-        <input type="number" step="0.1" id="hdl-chol" placeholder="HDL (Good)" />
-      </div>
-      <button onclick="saveLabs()">Save Lab Snapshot</button>
-      <div id="lab-history"></div>
+    <!-- Local API Key Setup -->
+    <section class="card compact">
+      <details id="api-setup">
+        <summary><strong>AI Scanner Settings</strong> (Stored locally on device)</summary>
+        <div class="grid-2" style="margin-top:10px;">
+          <input type="password" id="api-key" placeholder="Paste Gemini API Key" />
+          <input type="text" id="model-name" value="gemini-3.8-flash" placeholder="Model ID" />
+        </div>
+        <button onclick="saveSettings()">Save Key Locally</button>
+      </details>
     </section>
 
-    <!-- Daily Log Form -->
+    <!-- AI Photo Meal Scanner -->
+    <section class="card highlight-card">
+      <h2>1. Snap or Upload Meal Photo</h2>
+      <p class="subtext">Automatically calculates Calories, Sodium, Saturated Fat, Fiber & Potassium and adds to today's log.</p>
+      
+      <input type="file" id="meal-photo" accept="image/*" capture="environment" onchange="previewImage(event)" />
+      <img id="photo-preview" alt="Meal preview" style="display:none; max-width:100%; border-radius:8px; margin-top:10px;" />
+      
+      <input type="text" id="meal-hint" placeholder="Optional hint (e.g., '2 eggs, whole wheat toast, no butter')" style="width:100%; box-sizing:border-box; margin-top:8px;" />
+      <button id="scan-btn" onclick="analyzeMealPhoto()">Analyze Food & Add to Today</button>
+      <div id="scan-status" class="status-msg"></div>
+    </section>
+
+    <!-- Live Daily Budget & Next-Meal Guidance -->
     <section class="card">
-      <h2>Daily Entry</h2>
-      <form id="log-form">
+      <h2>2. Today's Nutrient Budget & Next-Meal Guidance</h2>
+      <div id="guidance-box" class="guidance-neutral">
+        Log or scan your first meal today to get real-time sodium, cholesterol, and calorie guidance.
+      </div>
+      <div id="nutrient-bars" class="bars-container"></div>
+      <div id="today-meals-list"></div>
+    </section>
+
+    <!-- Daily Vitals (Weight, BP, Steps) -->
+    <section class="card">
+      <h2>3. Daily Vitals & Manual Override</h2>
+      <form id="vitals-form">
         <label>Date: <input type="date" id="log-date" required /></label>
-        
-        <div class="grid-2">
-          <label>Weight (kg): <input type="number" step="0.1" id="weight" required /></label>
-          <label>Steps: <input type="number" id="steps" placeholder="e.g. 8500" /></label>
-        </div>
-
-        <div class="grid-2">
-          <label>Systolic BP (Top): <input type="number" id="sys-bp" placeholder="e.g. 125" /></label>
-          <label>Diastolic BP (Bottom): <input type="number" id="dia-bp" placeholder="e.g. 82" /></label>
-        </div>
-
         <div class="grid-3">
-          <label>Calories: <input type="number" id="calories" placeholder="kcal" /></label>
-          <label>Sodium (mg): <input type="number" id="sodium" placeholder="< 2000" /></label>
-          <label>Fiber (g): <input type="number" id="fiber" placeholder="> 25" /></label>
+          <label>Weight (kg): <input type="number" step="0.1" id="weight" placeholder="78.5" /></label>
+          <label>Systolic BP: <input type="number" id="sys-bp" placeholder="125" /></label>
+          <label>Diastolic BP: <input type="number" id="dia-bp" placeholder="82" /></label>
         </div>
-
-        <label>Workout / Diet Notes:
-          <input type="text" id="notes" placeholder="30m walk, oats, salmon..." />
-        </label>
-
-        <button type="submit">Save Daily Log</button>
+        <div class="grid-2">
+          <label>Steps: <input type="number" id="steps" placeholder="8500" /></label>
+          <label>Water (L): <input type="number" step="0.1" id="water" placeholder="2.5" /></label>
+        </div>
+        <button type="submit">Save Vitals for Date</button>
       </form>
     </section>
 
-    <!-- Summary & History -->
+    <!-- History & Backup -->
     <section class="card">
-      <h2>30-Day Progress</h2>
+      <h2>4. 30-Day History & Backup</h2>
       <div id="stats-summary" class="stats-box"></div>
       <div class="actions">
         <button class="secondary" onclick="exportData()">Export Backup (JSON)</button>
         <input type="file" id="import-file" accept=".json" onchange="importData(event)" hidden />
         <button class="secondary" onclick="document.getElementById('import-file').click()">Import Backup</button>
       </div>
-      <table id="history-table">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Wt</th>
-            <th>BP</th>
-            <th>Steps</th>
-            <th>Na / Fiber</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+      <div style="overflow-x:auto;">
+        <table id="history-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Wt</th>
+              <th>BP</th>
+              <th>Kcal</th>
+              <th>Sodium</th>
+              <th>Sat Fat</th>
+              <th>Fiber</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
     </section>
   </div>
   <script src="app.js"></script>
